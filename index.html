@@ -417,8 +417,17 @@
         var dist = Math.sqrt(dx*dx + dy*dy);
         var n = { up: false, down: false, left: false, right: false };
         if (dist > jsDeadZone) {
-            if (Math.abs(dx) > Math.abs(dy)) { if (dx > 0) n.right = true; else n.left = true; }
-            else { if (dy > 0) n.down = true; else n.up = true; }
+            var angle = Math.atan2(dy, dx) * 180 / Math.PI; // -180 to 180
+            // Horizontal
+            if (angle > -112.5 && angle < -67.5)  { n.up = true; }                        // pure up
+            else if (angle >  67.5 && angle < 112.5) { n.down = true; }                   // pure down
+            else if (angle > 157.5 || angle < -157.5) { n.left = true; }                  // pure left
+            else if (angle > -22.5 && angle <  22.5)  { n.right = true; }                 // pure right
+            // Diagonals
+            else if (angle > -157.5 && angle < -112.5) { n.up = true;   n.left = true; }  // up-left
+            else if (angle >  -67.5 && angle <  -22.5) { n.up = true;   n.right = true; } // up-right
+            else if (angle >   22.5 && angle <   67.5) { n.down = true;  n.right = true; }// down-right
+            else if (angle >  112.5 && angle <  157.5) { n.down = true;  n.left = true; } // down-left
         }
         if (n.up    !== jsKeys.up)    sendKey(n.up    ? "keydown" : "keyup", "ArrowUp");
         if (n.down  !== jsKeys.down)  sendKey(n.down  ? "keydown" : "keyup", "ArrowDown");
