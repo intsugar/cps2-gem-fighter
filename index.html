@@ -301,6 +301,8 @@
     function startEmulator() {
         console.log("[EMU] startEmulator: " + ROMNAME);
         cancelMainLoop();
+        // Explicitly write ROM — preRun may have fired before ROMDATA was ready
+        try { FS.writeFile("/" + ROMNAME, new Uint8Array(ROMDATA)); } catch(e) { console.warn("[EMU] ROM write: " + e); }
         Emulator_started = false;
         Emulator_running = true;
         Module.callMain(["/" + ROMNAME]);
